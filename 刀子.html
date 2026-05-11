@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>思想题库 · 可编辑刷题</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f1f5f9;
+            font-family: system-ui, 'Segoe UI', 'PingFang SC', Roboto, sans-serif;
+            padding: 16px 12px 40px;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e6f3f, #2b8c4e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .logo span {
+            font-size: 1rem;
+            background: none;
+            color: #5b6e8c;
+            font-weight: normal;
+        }
+        .stats-badge {
+            background: white;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #2c3e66;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .manage-btn {
+            background: #1e293b;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .manage-btn:active { transform: scale(0.96); background: #0f172a; }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 60px;
+            padding: 4px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+        }
+        .tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            color: #5b6e8c;
+        }
+        .tab-btn.active {
+            background: #2b8c4e;
+            color: white;
+        }
+
+        .quiz-card {
+            background: white;
+            border-radius: 32px;
+            padding: 24px 20px 28px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #e2edf2;
+            font-size: 0.85rem;
+        }
+        .question-num {
+            font-weight: 700;
+            background: #eff6ff;
+            padding: 4px 12px;
+            border-radius: 30px;
+            color: #1f5e3a;
+        }
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin: 12px 0 20px;
+            color: #0f172a;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 16px 0 20px;
+        }
+        .option-item {
+            background: #f8fafc;
+            border: 1px solid #e2edf2;
+            border-radius: 20px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .option-prefix {
+            width: 32px;
+            height: 32px;
+            background: #eef2ff;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 14px;
+            font-weight: bold;
+        }
+        .option-item.selected {
+            background: #e9f7ef;
+            border-color: #2b8c4e;
+        }
+        .option-item.selected .option-prefix {
+            background: #2b8c4e;
+            color: white;
+        }
+        .option-item.disabled-opt {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .feedback-area {
+            border-radius: 24px;
+            padding: 16px;
+            margin: 20px 0 16px;
+            border-left: 5px solid #eab308;
+            background: #fefce8;
+        }
+        .feedback-correct { background: #e0f2e9; border-left-color: #2b8c4e; }
+        .feedback-wrong { background: #ffe8e8; border-left-color: #dc2626; }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 60px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            background: #f1f5f9;
+        }
+        .btn-primary { background: #2b8c4e; color: white; }
+        .btn-outline { background: white; border: 1px solid #cbd5e1; }
+        .btn-danger { background: #fff1f0; color: #b91c1c; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 32px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .question-manager-item {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #e2edf2;
+        }
+        .qm-field {
+            margin-bottom: 12px;
+        }
+        .qm-field label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+        .qm-field input, .qm-field textarea, .qm-field select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+        }
+        .options-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .options-group input {
+            flex: 1;
+            min-width: 120px;
+        }
+        .item-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+        .add-btn {
+            background: #2b8c4e;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 60px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+        }
+        .empty-state { text-align: center; padding: 40px; color: #5b6e8c; }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: #8ba0b5;
+            margin-top: 20px;
+        }
+        @media (max-width: 500px) {
+            .question-text { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="logo">思想题库 <span>· 智慧刷题</span></div>
+        <div style="display: flex; gap: 10px;">
+            <span class="stats-badge" id="incorrectCountBadge">📝 错题 0</span>
+            <button class="manage-btn" id="openManageBtn">📚 题库管理</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-mode="order">📖 顺序练习</button>
+        <button class="tab-btn" data-mode="wrong">⚠️ 错题本</button>
+    </div>
+
+    <div class="quiz-card" id="quizCard">
+        <div id="dynamicContent"></div>
+    </div>
+    <footer>点击「题库管理」可直接编辑/新增题目，所有修改自动保存</footer>
+</div>
+
+<script>
+    // ---------- 默认题库 (思想题库专用) ----------
+    const DEFAULT_QUESTION_SET = [
+        { id: 1, question: "机动车驾驶人造成事故后逃逸，构成犯罪的，吊销驾驶证且多长时间不得重新取得驾驶证？", options: ["5年", "10年", "终生", "20年"], correct: 2, explanation: "根据《道路交通安全法》，终生禁驾。" },
+        { id: 2, question: "驾驶机动车在路口遇到行人正在通过人行横道，应如何行驶？", options: ["停车等待", "加速通过", "鸣喇叭通过", "保持低速通过"], correct: 0, explanation: "应当停车让行。" },
+        { id: 3, question: "这个标志是什么含义？（红色圆环，中间一道白色横杠）", options: ["禁止驶入", "禁止通行", "禁止停车", "停车让行"], correct: 0, explanation: "禁止驶入标志。" },
+        { id: 4, question: "驾驶车辆行至交叉路口，遇有转弯的车辆抢行，应怎样做？", options: ["加速通过", "停车避让", "保持正常车速", "占用对向车道绕行"], correct: 1, explanation: "安全驾驶原则，停车避让。" },
+        { id: 5, question: "机动车在高速公路上行驶，最低时速不得低于多少？", options: ["60公里", "70公里", "80公里", "90公里"], correct: 0, explanation: "最低60公里。" },
+        { id: 6, question: "雨天行车，安全行车间距应为干燥路面的多少倍以上？", options: ["1.5倍", "2倍", "2.5倍", "3倍"], correct: 1, explanation: "2倍以上。" },
+        { id: 7, question: "驾驶人违反交通运输管理法规发生重大事故致人重伤，可能判处多少年以下徒刑？", options: ["3年", "5年", "7年", "10年"], correct: 0, explanation: "3年以下。" },
+        { id: 8, question: "夜间会车应当在距离对方来车150米以外改用近光灯，是否正确？", options: ["正确", "错误"], correct: 0, explanation: "正确，使用近光灯。" }
+    ];
+
+    let QUESTION_SET = [];
+    let wrongIds = new Set();
+    let currentMode = "order";
+    let currentOrderIdx = 0;
+    let currentWrongIdx = 0;
+    let selectedOptionIndex = null;
+    let hasSubmitted = false;
+    let currentQuestionObj = null;
+
+    const dynamicContainer = document.getElementById("dynamicContent");
+    const incorrectCountSpan = document.getElementById("incorrectCountBadge");
+
+    function loadQuestions() {
+        const stored = localStorage.getItem("driving_questions_custom");
+        if (stored) {
+            try {
+                let parsed = JSON.parse(stored);
+                if (Array.isArray(parsed) && parsed.length) {
+                    QUESTION_SET = parsed;
+                    return;
+                }
+            } catch(e) {}
+        }
+        QUESTION_SET = JSON.parse(JSON.stringify(DEFAULT_QUESTION_SET));
+        saveQuestions();
+    }
+
+    function saveQuestions() {
+        localStorage.setItem("driving_questions_custom", JSON.stringify(QUESTION_SET));
+    }
+
+    function loadWrongSet() {
+        const stored = localStorage.getItem("driving_wrong_ids");
+        if (stored) {
+            try {
+                const arr = JSON.parse(stored);
+                wrongIds = new Set(arr);
+            } catch(e) { wrongIds = new Set(); }
+        } else {
+            wrongIds = new Set();
+        }
+        updateWrongBadge();
+    }
+
+    function saveWrongSet() {
+        localStorage.setItem("driving_wrong_ids", JSON.stringify(Array.from(wrongIds)));
+        updateWrongBadge();
+    }
+
+    function updateWrongBadge() {
+        incorrectCountSpan.innerHTML = `📝 错题 ${wrongIds.size}`;
+    }
+
+    function updateWrongStatus(questionId, isCorrect) {
+        const hadWrong = wrongIds.has(questionId);
+        if (!isCorrect && !hadWrong) {
+            wrongIds.add(questionId);
+            saveWrongSet();
+        } else if (isCorrect && hadWrong) {
+            wrongIds.delete(questionId);
+            saveWrongSet();
+        }
+        if (currentMode === "wrong") {
+            syncWrongListIndex();
+            renderCurrentQuestion();
+        } else {
+            updateWrongBadge();
+        }
+    }
+
+    function syncWrongListIndex() {
+        if (currentMode === "wrong") {
+            const wrongList = QUESTION_SET.filter(q => wrongIds.has(q.id));
+            if (wrongList.length === 0) currentWrongIdx = 0;
+            else if (currentWrongIdx >= wrongList.length) currentWrongIdx = wrongList.length - 1;
+            if (currentWrongIdx < 0) currentWrongIdx = 0;
+        }
+    }
+
+    function getCurrentListAndIndex() {
+        if (currentMode === "order") {
+            return { list: QUESTION_SET, index: currentOrderIdx };
+        } else {
+            return { list: QUESTION_SET.filter(q => wrongIds.has(q.id)), index: currentWrongIdx };
+        }
+    }
+
+    function resetSubmissionState() {
+        hasSubmitted = false;
+        selectedOptionIndex = null;
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function renderCurrentQuestion() {
+        if (!dynamicContainer) return;
+        const { list, index } = getCurrentListAndIndex();
+        if (list.length === 0) {
+            dynamicContainer.innerHTML = `
+                <div class="empty-state">
+                    🍃 暂无题目<br>
+                    ${currentMode === 'wrong' ? '错题本为空，先去顺序练习吧~' : '请通过「题库管理」添加题目'}
+                </div>
+            `;
+            return;
+        }
+        let realIdx = index;
+        if (realIdx < 0) realIdx = 0;
+        if (realIdx >= list.length) realIdx = list.length - 1;
+        if (currentMode === "order") currentOrderIdx = realIdx;
+        else currentWrongIdx = realIdx;
+        const question = list[realIdx];
+        if (!question) return;
+        currentQuestionObj = question;
+        const total = list.length;
+        const currentNum = realIdx + 1;
+
+        resetSubmissionState();
+        const optionsHtml = question.options.map((opt, idx) => {
+            const prefix = String.fromCharCode(65+idx);
+            return `<div class="option-item" data-opt-index="${idx}">
+                        <div class="option-prefix">${prefix}</div>
+                        <div class="option-text">${escapeHtml(opt)}</div>
+                    </div>`;
+        }).join('');
+
+        const containerHtml = `
+            <div class="progress-info">
+                <span class="question-num">第 ${currentNum} / ${total} 题</span>
+                <span>${currentMode === 'order' ? '全部题库' : '错题本'}</span>
+            </div>
+            <div class="question-text">${escapeHtml(question.question)}</div>
+            <div class="options-list" id="optionsContainer">${optionsHtml}</div>
+            <div id="feedbackArea"></div>
+            <div class="action-buttons">
+                <button class="btn btn-outline" id="prevBtn" ${currentNum === 1 ? 'disabled' : ''}>◀ 上一题</button>
+                <button class="btn btn-primary" id="submitBtn">✍️ 提交答案</button>
+                <button class="btn btn-outline" id="nextBtn" ${currentNum === total ? 'disabled' : ''}>下一题 ▶</button>
+            </div>
+            ${currentMode === 'wrong' && wrongIds.size > 0 ? `<button class="btn btn-danger" id="clearWrongBtn" style="margin-top:20px;width:100%">清空错题本</button>` : ''}
+        `;
+        dynamicContainer.innerHTML = containerHtml;
+
+        document.querySelectorAll('.option-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (hasSubmitted) return;
+                document.querySelectorAll('.option-item').forEach(opt => opt.classList.remove('selected'));
+                el.classList.add('selected');
+                selectedOptionIndex = parseInt(el.dataset.optIndex);
+            });
+        });
+        document.getElementById("prevBtn")?.addEventListener("click", () => navigate(-1));
+        document.getElementById("nextBtn")?.addEventListener("click", () => navigate(1));
+        document.getElementById("submitBtn")?.addEventListener("click", () => handleSubmit());
+        document.getElementById("clearWrongBtn")?.addEventListener("click", () => {
+            if (confirm("清空所有错题记录吗？")) {
+                wrongIds.clear();
+                saveWrongSet();
+                if (currentMode === "wrong") renderCurrentQuestion();
+                else updateWrongBadge();
+            }
+        });
+        const feedbackDiv = document.getElementById("feedbackArea");
+        if (feedbackDiv) feedbackDiv.innerHTML = "";
+    }
+
+    function handleSubmit() {
+        if (hasSubmitted) { alert("本题已经答过了，请切换题目"); return; }
+        if (selectedOptionIndex === null) { alert("请选择一个答案"); return; }
+        if (!currentQuestionObj) return;
+        const isCorrect = (selectedOptionIndex === currentQuestionObj.correct);
+        const feedbackDiv = document.getElementById("feedbackArea");
+        const correctLetter = String.fromCharCode(65+currentQuestionObj.correct);
+        const correctText = currentQuestionObj.options[currentQuestionObj.correct];
+        if (isCorrect) {
+            feedbackDiv.innerHTML = `<div class="feedback-area feedback-correct"><div>✅ 正确</div><div>${escapeHtml(currentQuestionObj.explanation)}</div></div>`;
+        } else {
+            feedbackDiv.innerHTML = `<div class="feedback-area feedback-wrong"><div>❌ 错误</div><div>正确答案：${correctLetter}. ${escapeHtml(correctText)}<br>解析：${escapeHtml(currentQuestionObj.explanation)}</div></div>`;
+        }
+        updateWrongStatus(currentQuestionObj.id, isCorrect);
+        hasSubmitted = true;
+        document.querySelectorAll('.option-item').forEach(opt => opt.classList.add('disabled-opt'));
+        document.getElementById("submitBtn").disabled = true;
+    }
+
+    function navigate(delta) {
+        if (!hasSubmitted) { alert("请先提交当前答案"); return; }
+        const { list, index } = getCurrentListAndIndex();
+        let newIdx = index + delta;
+        if (newIdx < 0 || newIdx >= list.length) {
+            alert(delta > 0 ? "已经是最后一题" : "已是第一题");
+            return;
+        }
+        if (currentMode === "order") currentOrderIdx = newIdx;
+        else currentWrongIdx = newIdx;
+        renderCurrentQuestion();
+    }
+
+    function switchMode(mode) {
+        currentMode = mode;
+        if (mode === "order") {
+            if (currentOrderIdx >= QUESTION_SET.length) currentOrderIdx = 0;
+            if (currentOrderIdx < 0) currentOrderIdx = 0;
+        } else {
+            syncWrongListIndex();
+        }
+        renderCurrentQuestion();
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            if (btn.dataset.mode === mode) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    function openManagerModal() {
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal-overlay';
+        const renderManager = () => {
+            let itemsHtml = QUESTION_SET.map((q, idx) => `
+                <div class="question-manager-item" data-qid="${q.id}">
+                    <div class="qm-field"><label>题干</label><input class="edit-question" value="${escapeHtml(q.question)}"></div>
+                    <div class="qm-field"><label>选项</label>
+                        <div class="options-group" id="opts-group-${q.id}">
+                            ${q.options.map((opt, optIdx) => `<input class="opt-input" data-optidx="${optIdx}" value="${escapeHtml(opt)}" placeholder="选项${optIdx+1}">`).join('')}
+                            <button class="btn-outline addOptBtn" style="padding:8px 12px;" data-id="${q.id}">+ 添加选项</button>
+                        </div>
+                    </div>
+                    <div class="qm-field"><label>正确答案 (选项序号，从0开始)</label><input class="edit-correct" type="number" value="${q.correct}" min="0" max="${q.options.length-1}"></div>
+                    <div class="qm-field"><label>解析</label><textarea class="edit-explanation" rows="2">${escapeHtml(q.explanation)}</textarea></div>
+                    <div class="item-actions">
+                        <button class="btn-danger delete-question" data-id="${q.id}">删除此题</button>
+                    </div>
+                </div>
+            `).join('');
+            modalDiv.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <span>📖 思想题库 · 内容管理</span>
+                        <button class="close-modal">&times;</button>
+                    </div>
+                    <div class="modal-body" id="managerBody">
+                        ${itemsHtml || '<div class="empty-state">暂无题目，点击下方新增</div>'}
+                        <button class="add-btn" id="addNewQuestionBtn">+ 新增一道题目</button>
+                        <div style="margin-top: 16px; text-align: right;">
+                            <button class="btn btn-primary" id="saveAllChangesBtn">💾 保存所有修改并关闭</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalDiv);
+            modalDiv.querySelector('.close-modal').onclick = () => modalDiv.remove();
+            modalDiv.querySelectorAll('.addOptBtn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const qid = parseInt(btn.dataset.id);
+                    const question = QUESTION_SET.find(q => q.id === qid);
+                    if (question) {
+                        question.options.push("新选项");
+                        modalDiv.remove();
+                        openManagerModal();
+                    }
+                });
+            });
+            modalDiv.querySelectorAll('.delete-question').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const qid = parseInt(btn.dataset.id);
+                    if (confirm("删除此题后不可恢复，确定吗？")) {
+                        QUESTION_SET = QUESTION_SET.filter(q => q.id !== qid);
+                        wrongIds.delete(qid);
+                        saveWrongSet();
+                        saveQuestions();
+                        modalDiv.remove();
+                        openManagerModal();
+                        renderCurrentQuestion();
+                    }
+                });
+            });
+            const saveBtn = modalDiv.querySelector('#saveAllChangesBtn');
+            saveBtn.onclick = () => {
+                const items = modalDiv.querySelectorAll('.question-manager-item');
+                for (let item of items) {
+                    const qid = parseInt(item.dataset.qid);
+                    const question = QUESTION_SET.find(q => q.id === qid);
+                    if (!question) continue;
+                    const newQuestionText = item.querySelector('.edit-question').value.trim();
+                    if (newQuestionText) question.question = newQuestionText;
+                    const optInputs = item.querySelectorAll('.opt-input');
+                    const newOptions = [];
+                    optInputs.forEach(inp => {
+                        let val = inp.value.trim();
+                        if (val !== "") newOptions.push(val);
+                    });
+                    if (newOptions.length > 0) question.options = newOptions;
+                    const newCorrect = parseInt(item.querySelector('.edit-correct').value);
+                    if (!isNaN(newCorrect) && newCorrect >= 0 && newCorrect < question.options.length) question.correct = newCorrect;
+                    const newExp = item.querySelector('.edit-explanation').value.trim();
+                    if (newExp) question.explanation = newExp;
+                }
+                saveQuestions();
+                const existingIds = new Set(QUESTION_SET.map(q => q.id));
+                let hasChange = false;
+                for (let wid of wrongIds) {
+                    if (!existingIds.has(wid)) {
+                        wrongIds.delete(wid);
+                        hasChange = true;
+                    }
+                }
+                if (hasChange) saveWrongSet();
+                modalDiv.remove();
+                renderCurrentQuestion();
+                if (currentMode === "order" && currentOrderIdx >= QUESTION_SET.length) currentOrderIdx = Math.max(0, QUESTION_SET.length-1);
+                syncWrongListIndex();
+                renderCurrentQuestion();
+            };
+            const newBtn = modalDiv.querySelector('#addNewQuestionBtn');
+            newBtn.onclick = () => {
+                const newId = Date.now() + Math.floor(Math.random() * 10000);
+                QUESTION_SET.push({
+                    id: newId,
+                    question: "新题目，请编辑题干",
+                    options: ["选项A", "选项B"],
+                    correct: 0,
+                    explanation: "请输入解析"
+                });
+                saveQuestions();
+                modalDiv.remove();
+                openManagerModal();
+                renderCurrentQuestion();
+            };
+        };
+        renderManager();
+    }
+
+    function init() {
+        loadQuestions();
+        loadWrongSet();
+        document.getElementById("openManageBtn").addEventListener("click", openManagerModal);
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => switchMode(btn.dataset.mode));
+        });
+        currentMode = "order";
+        currentOrderIdx = 0;
+        renderCurrentQuestion();
+    }
+    init();
+</script>
+</body>
+</html>
